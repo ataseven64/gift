@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gift box showdown</title>
-<meta name="claude:search" content="A party game page for a white elephant gift exchange. The person who opened a box of three mystery items (Map, Sat, Card) plays rock paper scissors against a randomly drawn challenger, and the page announces who keeps which items. Festive dark green page with red and gold accents, large hand buttons, and a result card.">
+<meta name="claude:search" content="A party game page for a white elephant gift exchange. The person who opened a box of three mystery prizes (Flamingo, Capybara, Dragon) plays rock paper scissors against a randomly drawn challenger, and the page announces who keeps which items. Festive dark green page with red and gold accents, cute animal drawings, large hand buttons, and a result card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,10 @@ p{margin:0}
 .sub{color:var(--muted)}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .legend div{background:var(--pine-2);border-radius:12px;padding:10px 6px;text-align:center;font-weight:700}
-.legend .hand{font-size:28px;display:block;line-height:1.2}
+.legend svg{width:72px;height:72px;display:block;margin:0 auto 2px}
+.hands svg{width:40px;height:40px}
+.prizes{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;text-align:center;font-weight:700}
+.prizes svg{width:96px;height:96px;display:block}
 .legend small{display:block;color:var(--muted);font-weight:500;font-size:13px}
 .card{
   background:var(--paper);color:var(--ink);border-radius:18px;padding:24px 20px;
@@ -82,16 +85,17 @@ button:hover{filter:brightness(1.08)}
   <header>
     <h1>Gift box <span>showdown</span></h1>
   </header>
-  <div class="legend" aria-label="Which hand wins which item">
-    <div><span class="hand">✋</span>Map<small>Paper</small></div>
-    <div><span class="hand">✊</span>Sat<small>Rock</small></div>
-    <div><span class="hand">✌️</span>Card<small>Scissors</small></div>
-  </div>
+  <div class="legend" id="legend" aria-label="Which hand wins which prize"></div>
   <section class="card" id="app" aria-live="polite"></section>
-  <p class="sub">Box opener wins: keeps all three. Challenger wins: takes the item matching their winning hand, and the opener keeps the other two. A tie means throw again.</p>
+  <p class="sub">Box opener wins: keeps all three. Challenger wins: takes the prize matching their winning hand, and the opener keeps the other two. A tie means throw again.</p>
 </main>
 <script>
-const HANDS={rock:{e:'✊',n:'Rock',item:'Sat'},paper:{e:'✋',n:'Paper',item:'Map'},scissors:{e:'✌️',n:'Scissors',item:'Card'}};
+const PIC={
+Flamingo:'<svg viewBox="0 0 64 64" role="img" aria-label="Flamingo"><path d="M40 60V44M34 60V44" stroke="#f08aa8" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="38" cy="36" rx="15" ry="11" fill="#ff8fb3"/><path d="M27 34C18 30 30 20 22 13" fill="none" stroke="#ff8fb3" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="11" r="7" fill="#ff8fb3"/><path d="M15 12l-8 3c0 4 4 5 8 2z" fill="#fff3e0"/><path d="M7 15c0 4 3 5 5 4l-1-5z" fill="#333"/><circle cx="20" cy="9.5" r="1.6" fill="#222"/><path d="M36 34c5-4 11-3 14 2-5 3-10 3-14-2z" fill="#ff6f9c"/><circle cx="24" cy="13" r="1.8" fill="#ff5c8d" opacity=".5"/></svg>',
+Capybara:'<svg viewBox="0 0 64 64" role="img" aria-label="Capybara"><ellipse cx="18" cy="18" rx="5" ry="6" fill="#8a5a36"/><ellipse cx="46" cy="18" rx="5" ry="6" fill="#8a5a36"/><rect x="10" y="16" width="44" height="42" rx="18" fill="#b07a4c"/><circle cx="32" cy="12" r="6" fill="#ff9f1c"/><path d="M32 6q4-4 7-1-4 3-7 1z" fill="#3fa66b"/><rect x="18" y="36" width="28" height="20" rx="10" fill="#c8946a"/><circle cx="21" cy="31" r="2.6" fill="#222"/><circle cx="43" cy="31" r="2.6" fill="#222"/><ellipse cx="27" cy="42" rx="1.8" ry="2.4" fill="#5a3a22"/><ellipse cx="37" cy="42" rx="1.8" ry="2.4" fill="#5a3a22"/><path d="M27 49q5 4 10 0" fill="none" stroke="#5a3a22" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="38" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="49" cy="38" r="3" fill="#ff9aa8" opacity=".6"/></svg>',
+Dragon:'<svg viewBox="0 0 64 64" role="img" aria-label="Dragon"><path d="M11 36L1 24l14 3zM53 36l10-12-14 3z" fill="#3fa66b"/><path d="M21 16L16 4l10 7zM43 16l5-12-10 7z" fill="#f0b94a"/><circle cx="32" cy="36" r="22" fill="#5cc98a"/><ellipse cx="32" cy="46" rx="13" ry="9" fill="#8fe0b0"/><circle cx="23" cy="31" r="5.5" fill="#fff"/><circle cx="41" cy="31" r="5.5" fill="#fff"/><circle cx="24" cy="32" r="2.8" fill="#222"/><circle cx="40" cy="32" r="2.8" fill="#222"/><circle cx="28" cy="43" r="1.5" fill="#2d7a4e"/><circle cx="36" cy="43" r="1.5" fill="#2d7a4e"/><path d="M26 49q6 4 12 0" stroke="#2d7a4e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M35 50.5l1.8 3.5 1.8-4z" fill="#fff"/><circle cx="15" cy="40" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="49" cy="40" r="3" fill="#ff9aa8" opacity=".6"/></svg>'};
+const HANDS={rock:{e:'✊',n:'Rock',item:'Capybara'},paper:{e:'✋',n:'Paper',item:'Flamingo'},scissors:{e:'✌️',n:'Scissors',item:'Dragon'}};
+const prize=k=>`<div>${PIC[HANDS[k].item]}${HANDS[k].item}</div>`;
 const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
 const KEYS=Object.keys(HANDS);
 let S={step:'setup',opener:'',othersText:'',challenger:'',h1:'',h2:'',err:''};
@@ -99,7 +103,7 @@ const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const others=()=>S.othersText.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-const handButtons=()=>`<div class="hands">${KEYS.map(k=>`<button data-hand="${k}"><span class="hand">${HANDS[k].e}</span>${HANDS[k].n}<small>${HANDS[k].item}</small></button>`).join('')}</div>
+const handButtons=()=>`<div class="hands">${KEYS.map(k=>`<button data-hand="${k}"><span class="hand">${HANDS[k].e}</span>${HANDS[k].n}${PIC[HANDS[k].item]}<small>${HANDS[k].item}</small></button>`).join('')}</div>
   <button class="alt" data-hand="random">🎲 Pick for me at random</button>`;
 
 function render(){
@@ -127,20 +131,22 @@ function render(){
     h=`<h2>${c}, pick your hand</h2><p class="sub">${o}, look away.</p>${handButtons()}`;
   }else if(S.step==='result'){
     const a=HANDS[S.h1],b=HANDS[S.h2];
-    let msg,btn;
+    let msg,btn,pics='';
     if(S.h1===S.h2){
       msg=`Tie. Both threw ${a.n.toLowerCase()}.`;
       btn=`<button data-act="throw">Throw again</button>`;
     }else if(BEATS[S.h1]===S.h2){
-      msg=`${o} wins and keeps all three: Map, Sat and Card.`;
+      msg=`${o} wins and keeps all three: Flamingo, Capybara and Dragon.`;
+      pics=['paper','rock','scissors'].map(prize).join('');
       btn=`<button data-act="reset">New game</button>`;
     }else{
       const rest=KEYS.filter(k=>k!==S.h2).map(k=>HANDS[k].item);
       msg=`${c} wins with ${b.n.toLowerCase()} and takes the ${b.item}. ${o} keeps the ${rest[0]} and the ${rest[1]}.`;
+      pics=prize(S.h2);
       btn=`<button data-act="reset">New game</button>`;
     }
     h=`<div class="versus pop"><div><span class="hand">${a.e}</span><b>${o}</b>${a.n}</div><span class="vs">VS</span><div><span class="hand">${b.e}</span><b>${c}</b>${b.n}</div></div>
-    <p class="win">${msg}</p>${btn}`;
+    ${pics?`<div class="prizes pop">${pics}</div>`:''}<p class="win">${msg}</p>${btn}`;
   }
   app.innerHTML=h;
 }
@@ -187,6 +193,7 @@ app.addEventListener('click',e=>{
   render();
 });
 
+document.getElementById('legend').innerHTML=['paper','rock','scissors'].map(k=>`<div>${PIC[HANDS[k].item]}${HANDS[k].item}<small>${HANDS[k].e} ${HANDS[k].n}</small></div>`).join('');
 function start(d){if(d&&d.step)S=Object.assign(S,d);render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
