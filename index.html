@@ -54,7 +54,7 @@ label small{font-weight:400;color:#5c6b64}
 input,textarea{
   font:inherit;color:var(--ink);background:#fff;border:2px solid #cfc6b1;border-radius:10px;padding:12px;width:100%;
 }
-textarea{min-height:110px;resize:vertical}
+textarea{min-height:150px;resize:vertical}
 button{
   font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;
   background:var(--ribbon);color:#fff;
@@ -111,8 +111,8 @@ function render(){
   let h='';
   if(S.step==='setup'){
     h=`<h2>Who opened the box?</h2>
-    <label for="opener">Box opener's name<input id="opener" autocomplete="off" value="${o}" placeholder="e.g. Deniz"></label>
-    <label for="others">Everyone else<small>One name per line. The page draws one of them as the challenger.</small><textarea id="others" placeholder="Ali&#10;Zeynep&#10;Can">${esc(S.othersText)}</textarea></label>
+    <label for="opener">Box opener's name<input id="opener" autocomplete="off" value="${o}" placeholder="e.g. Yaqub Qamar Addin Dibiazzah"></label>
+    <label for="others">Everyone else<small>One name per line. The page draws one of them as the challenger.</small><textarea id="others" placeholder="Ismail Ahmad Kanabawi&#10;King Khalid Khasmiri&#10;Khidir Karawita&#10;Usman Abdal Jaleel Shisha&#10;Muhammad Sumbul">${esc(S.othersText)}</textarea></label>
     ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
     <button data-act="start">Draw the challenger</button>`;
   }else if(S.step==='draw'){
