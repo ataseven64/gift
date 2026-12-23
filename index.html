@@ -68,6 +68,7 @@ button:hover{filter:brightness(1.08)}
 .hands button{background:#fff;color:var(--ink);border:2px solid #cfc6b1;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .hands .hand{font-size:44px;line-height:1.1}
 .hands small{font-weight:500;color:#5c6b64}
+.rules{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
 .err{color:var(--ribbon);font-weight:700}
 .big{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,44px);line-height:1.05;text-align:center;overflow-wrap:anywhere}
 .versus{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
@@ -98,7 +99,7 @@ const HANDS={rock:{e:'✊',n:'Rock',item:'Capybara'},paper:{e:'✋',n:'Paper',it
 const prize=k=>`<div>${PIC[HANDS[k].item]}${HANDS[k].item}</div>`;
 const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
 const KEYS=Object.keys(HANDS);
-let S={step:'setup',opener:'',othersText:'',challenger:'',h1:'',h2:'',err:''};
+let S={step:'welcome',opener:'',othersText:'',challenger:'',h1:'',h2:'',err:''};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -109,7 +110,19 @@ const handButtons=()=>`<div class="hands">${KEYS.map(k=>`<button data-hand="${k}
 function render(){
   const o=esc(S.opener),c=esc(S.challenger);
   let h='';
-  if(S.step==='setup'){
+  if(S.step==='welcome'){
+    h=`<h2>Welcome, winner! 🎁</h2>
+    <p>You opened a box with three prizes inside. Before you keep them, you have to defend them in one round of rock, paper, scissors.</p>
+    <ol class="rules">
+      <li>Type your name, then the names of everyone else. The page draws one of them as your challenger.</li>
+      <li>You and the challenger each throw a hand.</li>
+      <li><b>If you (the box opener) win,</b> you keep all three prizes.</li>
+      <li><b>If the challenger wins,</b> they take the prize matching their winning hand, and you keep the other two.</li>
+      <li>A tie means throw again.</li>
+    </ol>
+    <p class="sub">Paper wins the Flamingo, rock wins the Capybara, scissors wins the Dragon.</p>
+    <button data-act="next">Next</button>`;
+  }else if(S.step==='setup'){
     h=`<h2>Who opened the box?</h2>
     <label for="opener">Box opener's name<input id="opener" autocomplete="off" value="${o}" placeholder="e.g. Yaqub Qamar Addin Dibiazzah"></label>
     <label for="others">Everyone else<small>One name per line. The page draws one of them as the challenger.</small><textarea id="others" placeholder="Ismail Ahmad Kanabawi&#10;King Khalid Khasmiri&#10;Khidir Karawita&#10;Usman Abdal Jaleel Shisha&#10;Muhammad Sumbul">${esc(S.othersText)}</textarea></label>
@@ -184,6 +197,7 @@ app.addEventListener('click',e=>{
     if(!others().length){S.err='Add at least one other player.';return render()}
     S.err='';S.challenger='';return drawChallenger();
   }
+  if(act==='next')S.step='setup';
   if(act==='redraw')return drawChallenger();
   if(act==='throw'){S.h1=S.h2='';S.step='throw'}
   if(act==='random'){S.h1=rnd(KEYS);S.h2=rnd(KEYS);S.step='result'}
